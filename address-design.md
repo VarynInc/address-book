@@ -44,6 +44,8 @@ The following screens can be navigated from the main screen.
 
 Display an address entry form. With New, a blank form. With Edit, the form is populated with the data from the indicated address entry. Save and Cancel buttons.
 
+Anytime a contact is updated the dateLastUpdated timestamp in the JSON file tracks when the last change was made to contacts data. This value is reported on the Settings screen using the local date and time format.
+
 ### Display contact screen
 
 Click a person card or row, or focus it and press Enter or Space, to view the contact without editing. The screen uses the edit form's person, contact methods, and address sections, and displays all saved contact methods, notes, and additional information. Back to contacts (or Escape) returns to the current list and filters; Edit contact opens the populated edit form. Embedded edit buttons, map pins, contact links, and contact-method dropdowns retain their own actions.
@@ -94,9 +96,10 @@ Export prompts the user for a file name. The file type will determined the file 
 - export CSV
 - export JSON
 
+Export tracks the dateLastExport timestamp set on the JSON object anytime the contact data is exported. This value is reported on the Settings screen using the local date and time format.
+
 ## to do
 
-- Verify the dateLastUpdated timestamp in the JSON file tracks when the last change was made to contacts data. Any change to contact data updates this timestamp to the current date and time. Then update the Settings screen to display the dateLastUpdated and dateLastExport fields in the local date and time format.
 - after a build is complete create or overwrite the file `./dist/build-info.json` file. This JSON file includes the packageName, version, the date of the build, and the git commit. Example:
 `{"packageName":"address-book","version":"1.0.0","publish_date":"2026-11-15T17:51:20.009Z","commit":"6fc2255"}`
 - test import match. Import is duplicating contacts.

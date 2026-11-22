@@ -2,6 +2,7 @@ import seedData from '../address-book.json';
 import { parse as parseYaml } from 'yaml';
 import { importContacts } from './import-contacts.js';
 import { findDuplicateGroups, resolveDuplicateGroup } from './duplicates.js';
+import { formatLocalDateTime, markContactsExported, markContactsUpdated } from './book-metadata.js';
 import './styles.css';
 
 const STORAGE_KEY = 'address-book-data-v1';
@@ -220,9 +221,9 @@ function serializeEntry(entry, includeId = false) {
   };
 }
 
-function saveBook() {
+function saveBook({ contactsChanged = true } = {}) {
   book.addresses = contacts.map((entry) => serializeEntry(entry, true));
-  book.head = { ...(book.head || {}), dateLastUpdated: Date.now() };
+  if (contactsChanged) book.head = markContactsUpdated(book.head);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(book));
 }
 
@@ -429,7 +430,7 @@ function contactField(item) {
 }
 
 function settingsPage() {
-  return `<main class="settings-page"><div class="form-heading"><button class="back-link" data-page="contacts">${icon('chevron')} Back to contacts</button><h1>Settings</h1></div><section class="settings-section"><div class="settings-row"><div><h2>Default view</h2><p>The first thing you see when opening your address book.</p></div><select data-setting="defaultView"><option value="cards" ${settings.defaultView === 'cards' ? 'selected' : ''}>Card view</option><option value="list" ${settings.defaultView === 'list' ? 'selected' : ''}>List view</option></select></div><div class="settings-row"><div><h2>Alphabet placement</h2><p>Choose where the A–Z navigation lives.</p></div><select data-setting="alphaPlacement"><option value="right" ${settings.alphaPlacement === 'right' ? 'selected' : ''}>Right</option><option value="left" ${settings.alphaPlacement === 'left' ? 'selected' : ''}>Left</option><option value="top" ${settings.alphaPlacement === 'top' ? 'selected' : ''}>Top</option><option value="bottom" ${settings.alphaPlacement === 'bottom' ? 'selected' : ''}>Bottom</option></select></div><div class="settings-row"><div><h2>Sort contacts by</h2><p>Used to organize the alphabet and contact list.</p></div><select data-setting="sortBy"><option value="first" ${settings.sortBy === 'first' ? 'selected' : ''}>First name</option><option value="last" ${settings.sortBy === 'last' ? 'selected' : ''}>Last name</option><option value="company" ${settings.sortBy === 'company' ? 'selected' : ''}>Company</option></select></div></section><section class="settings-section settings-data"><div class="settings-section-head"><div><h2>Move your data</h2><p>Your address book stays on this device unless you export it.</p></div></div><div class="data-actions"><button class="data-action" data-action="import"><span class="data-icon">${icon('upload')}</span><span><strong>Import contacts</strong><small>JSON, CSV, YAML, or a text entry</small></span>${icon('chevron')}</button><button class="data-action" data-action="export"><span class="data-icon">${icon('download')}</span><span><strong>Export address book</strong><small>Download as JSON or CSV</small></span>${icon('chevron')}</button></div><div class="storage-note"><span class="status-dot"></span> Saved in this browser · ${contacts.length} ${contacts.length === 1 ? 'contact' : 'contacts'}</div></section><footer class="settings-footer">Version ${__APP_VERSION__}. Copyright ${__BUILD_YEAR__} Varyn Inc.</footer></main>`;
+  return `<main class="settings-page"><div class="form-heading"><button class="back-link" data-page="contacts">${icon('chevron')} Back to contacts</button><h1>Settings</h1></div><section class="settings-section"><div class="settings-row"><div><h2>Default view</h2><p>The first thing you see when opening your address book.</p></div><select data-setting="defaultView"><option value="cards" ${settings.defaultView === 'cards' ? 'selected' : ''}>Card view</option><option value="list" ${settings.defaultView === 'list' ? 'selected' : ''}>List view</option></select></div><div class="settings-row"><div><h2>Alphabet placement</h2><p>Choose where the A–Z navigation lives.</p></div><select data-setting="alphaPlacement"><option value="right" ${settings.alphaPlacement === 'right' ? 'selected' : ''}>Right</option><option value="left" ${settings.alphaPlacement === 'left' ? 'selected' : ''}>Left</option><option value="top" ${settings.alphaPlacement === 'top' ? 'selected' : ''}>Top</option><option value="bottom" ${settings.alphaPlacement === 'bottom' ? 'selected' : ''}>Bottom</option></select></div><div class="settings-row"><div><h2>Sort contacts by</h2><p>Used to organize the alphabet and contact list.</p></div><select data-setting="sortBy"><option value="first" ${settings.sortBy === 'first' ? 'selected' : ''}>First name</option><option value="last" ${settings.sortBy === 'last' ? 'selected' : ''}>Last name</option><option value="company" ${settings.sortBy === 'company' ? 'selected' : ''}>Company</option></select></div></section><section class="settings-section settings-data"><div class="settings-section-head"><div><h2>Move your data</h2><p>Your address book stays on this device unless you export it.</p></div></div><div class="data-actions"><button class="data-action" data-action="import"><span class="data-icon">${icon('upload')}</span><span><strong>Import contacts</strong><small>JSON, CSV, YAML, or a text entry</small></span>${icon('chevron')}</button><button class="data-action" data-action="export"><span class="data-icon">${icon('download')}</span><span><strong>Export address book</strong><small>Download as JSON or CSV</small></span>${icon('chevron')}</button></div><div class="settings-row"><div><h2>Contacts last updated</h2></div><time>${escapeHtml(formatLocalDateTime(book.head?.dateLastUpdated))}</time></div><div class="settings-row"><div><h2>Last exported</h2></div><time>${escapeHtml(formatLocalDateTime(book.head?.dateLastExport))}</time></div><div class="storage-note"><span class="status-dot"></span> Saved in this browser · ${contacts.length} ${contacts.length === 1 ? 'contact' : 'contacts'}</div></section><footer class="settings-footer">Version ${__APP_VERSION__}. Copyright ${__BUILD_YEAR__} Varyn Inc.</footer></main>`;
 }
 
 function duplicatesPage() {
@@ -753,8 +754,8 @@ function exportData(format) {
   let content;
   let mime;
   let extension;
-  book.head = { ...(book.head || {}), dateLastExport: Date.now() };
-  saveBook();
+  book.head = markContactsExported(book.head);
+  saveBook({ contactsChanged: false });
   if (format === 'csv') {
     const headers = ['first', 'last', 'category', 'email', 'mobile', 'phone', 'work', 'website', 'company', 'street', 'street2', 'city', 'state', 'zip', 'country', 'notes'];
     const rows = contacts.map((entry) => {
