@@ -98,9 +98,31 @@ Export prompts the user for a file name. The file type will determined the file 
 
 Export tracks the dateLastExport timestamp set on the JSON object anytime the contact data is exported. This value is reported on the Settings screen using the local date and time format.
 
+### Import CSV
+
+First Name,Middle Name,Last Name,Title,Suffix,Nickname,Given Yomi,Surname Yomi,E-mail Address,E-mail 2 Address,E-mail 3 Address,Home Phone,Home Phone 2,Business Phone,Business Phone 2,Mobile Phone,Car Phone,Other Phone,Primary Phone,Pager,Business Fax,Home Fax,Other Fax,Company Main Phone,Callback,Radio Phone,Telex,TTY/TDD Phone,IMAddress,Job Title,Department,Company,Office Location,Manager's Name,Assistant's Name,Assistant's Phone,Company Yomi,Business Street,Business City,Business State,Business Postal Code,Business Country/Region,Home Street,Home City,Home State,Home Postal Code,Home Country/Region,Other Street,Other City,Other State,Other Postal Code,Other Country/Region,Personal Web Page,Spouse,Schools,Hobby,Location,Web Page,Birthday,Anniversary,Notes
+
+### Import VCF
+
+BEGIN:VCARD
+VERSION:4.0
+FN:Jane Doe
+N:Doe;Jane;;;Ms.
+TEL;TYPE=cell;VALUE=uri:tel:+1-555-0199
+EMAIL;TYPE=work:jane.doe@example.com
+ORG:Example Corp;Engineering
+TITLE:Senior Developer
+ADR;TYPE=work:;;123 Main St;Anytown;CA;90210;USA
+END:VCARD
+
+See https://www.ietf.org/archive/id/draft-ietf-vcarddav-vcardrev-02.html
+
 ## to do
 
+- import is not working properly:
+  - when importing from CSV or VCF it is not picking up phone numbers or email addresses
+  - import match does not work it is creating duplicate contacts.
+- add a hash to the JSON header that is a SHA-256 hash of the address array data.
 - after a build is complete create or overwrite the file `./dist/build-info.json` file. This JSON file includes the packageName, version, the date of the build, and the git commit. Example:
 `{"packageName":"address-book","version":"1.0.0","publish_date":"2026-11-15T17:51:20.009Z","commit":"6fc2255"}`
-- test import match. Import is duplicating contacts.
 - how to keep copies on different devices in sync? load and sync contacts with JSON file from URL, but the JSON file must be protected and encrypted so that only the owner can see the data.
